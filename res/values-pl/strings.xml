@@ -15,7 +15,7 @@
   limitations under the License.
   -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_label">Zegar</string>
+    <string name="app_label">JaMMok</string>
     <string name="label">Etykieta</string>
     <string name="default_label">Alarm</string>
     <string name="alarm_vibrate">Wibracje</string>

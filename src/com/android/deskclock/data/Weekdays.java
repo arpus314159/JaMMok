@@ -16,6 +16,8 @@
 
 package com.android.deskclock.data;
 
+import com.android.deskclock.RustCore;
+
 import static java.util.Calendar.DAY_OF_WEEK;
 import static java.util.Calendar.FRIDAY;
 import static java.util.Calendar.MONDAY;
@@ -189,18 +191,7 @@ public final class Weekdays {
      *      which is always between 1 and 7 inclusive; {@code -1} if no weekdays are enabled
      */
     public int getDistanceToPreviousDay(Calendar time) {
-        int calendarDay = time.get(DAY_OF_WEEK);
-        for (int count = 1; count <= 7; count++) {
-            calendarDay--;
-            if (calendarDay < Calendar.SUNDAY) {
-                calendarDay = Calendar.SATURDAY;
-            }
-            if (isBitOn(calendarDay)) {
-                return count;
-            }
-        }
-
-        return -1;
+        return RustCore.safeWeekdaysDistancePrev(mBits, time.get(DAY_OF_WEEK));
     }
 
     /**
@@ -212,19 +203,7 @@ public final class Weekdays {
      *      is always between 0 and 6 inclusive; {@code -1} if no weekdays are enabled
      */
     public int getDistanceToNextDay(Calendar time) {
-        int calendarDay = time.get(DAY_OF_WEEK);
-        for (int count = 0; count < 7; count++) {
-            if (isBitOn(calendarDay)) {
-                return count;
-            }
-
-            calendarDay++;
-            if (calendarDay > Calendar.SATURDAY) {
-                calendarDay = Calendar.SUNDAY;
-            }
-        }
-
-        return -1;
+        return RustCore.safeWeekdaysDistanceNext(mBits, time.get(DAY_OF_WEEK));
     }
 
     @Override
@@ -292,13 +271,7 @@ public final class Weekdays {
 
     @VisibleForTesting
     int getCount() {
-        int count = 0;
-        for (int calendarDay = SUNDAY; calendarDay <= SATURDAY; calendarDay++) {
-            if (isBitOn(calendarDay)) {
-                count++;
-            }
-        }
-        return count;
+        return RustCore.safeWeekdaysCount(mBits);
     }
 
     /**

@@ -16,6 +16,8 @@
 
 package com.android.deskclock.data;
 
+import com.android.deskclock.RustCore;
+
 import static com.android.deskclock.Utils.now;
 import static com.android.deskclock.Utils.wallClock;
 import static com.android.deskclock.data.Stopwatch.State.PAUSED;
@@ -71,8 +73,7 @@ public final class Stopwatch {
         // In practice, "now" can be any value due to device reboots. When the real-time clock
         // is reset, there is no more guarantee that "now" falls after the last start time. To
         // ensure the stopwatch is monotonically increasing, normalize negative time segments to 0,
-        final long timeSinceStart = now() - mLastStartTime;
-        return mAccumulatedTime + Math.max(0, timeSinceStart);
+        return RustCore.safeStopwatchTotalTime(mAccumulatedTime, mLastStartTime, now());
     }
 
     /**
@@ -124,7 +125,7 @@ public final class Stopwatch {
         final long wallClockTime = wallClock();
         // Avoid negative time deltas. They can happen in practice, but they can't be used. Simply
         // update the recorded times and proceed with no change in accumulated time.
-        final long delta = Math.max(0, wallClockTime - mLastStartWallClockTime);
+        final long delta = Math.max(0, RustCore.safeStopwatchDelta(mLastStartWallClockTime, wallClockTime));
         return new Stopwatch(mState, timeSinceBoot, wallClockTime, mAccumulatedTime + delta);
     }
 
@@ -139,7 +140,7 @@ public final class Stopwatch {
         }
         final long timeSinceBoot = now();
         final long wallClockTime = wallClock();
-        final long delta = timeSinceBoot - mLastStartTime;
+        final long delta = RustCore.safeStopwatchDelta(mLastStartTime, timeSinceBoot);
         if (delta < 0) {
             // Avoid negative time deltas. They typically happen following reboots when TIME_SET is
             // broadcast before BOOT_COMPLETED. Simply ignore the time update and hope
